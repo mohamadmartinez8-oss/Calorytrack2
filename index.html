@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6d28d9">
+  <title>CaloriTrack</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e1b4b;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --violet: #7c3aed;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --border: #e2e8f0;
+      --soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 55%, #312e81 100%);
+      min-height: 100vh;
+      color: var(--ink);
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #7c3aed 0%, #2563eb 55%, #06b6d4 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      border-top: 4px solid var(--violet);
+    }
+
+    .card.scan-card {
+      border-top-color: var(--cyan);
+    }
+
+    .card.log-card {
+      border-top-color: var(--emerald);
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    input, select {
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--ink);
+      flex: 1;
+      min-width: 120px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--violet);
+      background: #ffffff;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--violet), #4f46e5);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    button.cyan {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+    }
+
+    button.amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    button.ghost {
+      background: var(--soft);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .upload-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .cam-frame {
+      margin-top: 10px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-radius: 14px;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px dashed rgba(6, 182, 212, 0.45);
+    }
+
+    video, .snap-img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .ai-panel {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .ai-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .ai-result {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #312e81;
+      margin-bottom: 8px;
+    }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--soft);
+      border-left: 4px solid var(--violet);
+    }
+
+    .entry.exercise {
+      border-left-color: var(--emerald);
+    }
+
+    .entry-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entry-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .kcal-in {
+      color: #e11d48;
+      font-weight: 800;
+    }
+
+    .kcal-out {
+      color: #059669;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>CaloriTrack</h1>
+      <p>Control diario de calorías, gramos y calculadora por porción con foto</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="goalOut">2650</div>
+          <div class="stat-lbl">Meta (kcal)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="netOut">0</div>
+          <div class="stat-lbl">Consumido neto</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="leftOut">2650</div>
+          <div class="stat-lbl">Restantes</div>
+        </div>
+      </div>
+      <div class="row">
+        <input type="number" id="goalField" min="800" max="8000" step="50" placeholder="Nueva meta (kcal)">
+        <button type="button" id="saveGoalBtn" class="amber">Guardar meta</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Agregar alimento o actividad</h2>
+      <form id="manualForm" class="row">
+        <input type="text" id="foodName" placeholder="Ej. Pollo con arroz" required>
+        <input type="number" id="foodGrams" min="1" max="5000" placeholder="Gramos (g)">
+        <select id="foodType">
+          <option value="food">Comida (+kcal)</option>
+          <option value="exercise">Ejercicio (-kcal)</option>
+        </select>
+        <input type="number" id="foodKcal" min="1" max="5000" placeholder="Kcal" required>
+        <button type="submit" class="emerald">Añadir</button>
+      </form>
+    </section>
+
+    <section class="card scan-card">
+      <h2>Registro con foto + calculadora por gramos</h2>
+      <div class="row">
+        <button type="button" id="camStartBtn" class="cyan">Abrir cámara</button>
+        <button type="button" id="camSnapBtn" class="emerald" disabled>Capturar</button>
+        <button type="button" id="camStopBtn" class="ghost" disabled>Apagar</button>
+        <label class="upload-pill">
+          Subir foto
+          <input type="file" id="camFileInput" accept="image/*" capture="environment" hidden>
+        </label>
+      </div>
+
+      <div class="cam-frame" id="camFrame">
+        <span style="color:#cbd5e1; font-size:0.9rem; padding:16px; text-align:center;">
+          Toma o sube una foto del plato y elige el alimento y los gramos para calcular calorías.
+        </span>
+      </div>
+      <p class="hint" id="camMsg">Selecciona un alimento y ajusta los gramos para calcular con mayor precisión.</p>
+
+      <div class="ai-panel" id="aiPanel">
+        <span class="ai-badge">CÁLCULO POR ALIMENTO Y GRAMOS</span>
+        <div class="ai-result" id="aiSummary">250 g · ~410 kcal</div>
+        <div class="row">
+          <select id="dishCategory">
+            <option value="1.65" data-name="Pechuga de pollo">Pechuga de pollo (~1.65 kcal/g)</option>
+            <option value="2.15" data-name="Carne de res">Carne de res (~2.15 kcal/g)</option>
+            <option value="1.30" data-name="Arroz cocido">Arroz cocido (~1.30 kcal/g)</option>
+            <option value="1.45" data-name="Huevos">Huevos (~1.45 kcal/g)</option>
+            <option value="0.50" data-name="Vegetales / ensalada">Vegetales / ensalada (~0.50 kcal/g)</option>
+            <option value="2.80" data-name="Frituras / comida rápida">Frituras / comida rápida (~2.80 kcal/g)</option>
+          </select>
+          <input type="text" id="aiName" placeholder="Nombre del plato">
+        </div>
+        <div class="row">
+          <input type="number" id="aiGrams" min="10" max="3500" step="5" value="250" placeholder="Gramos (g)">
+          <input type="number" id="aiKcal" min="1" max="6000" placeholder="Calorías (kcal)">
+          <button type="button" id="aiSaveBtn" class="emerald">Guardar plato</button>
+        </div>
+        <p class="hint">
+          Sin báscula ni modelo externo de visión, elegir el alimento y los gramos reales da una estimación mucho más exacta que adivinar por foto.
+        </p>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin-bottom:0;">Registro de hoy</h2>
+        <button type="button" id="clearBtn" class="ghost" style="padding:6px 10px; font-size:0.82rem;">Limpiar</button>
+      </div>
+      <ul class="list" id="entryList"></ul>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = "caloritrack_clean_v5";
+      let data = { goal: 2650, items: [] };
+      let mediaStream = null;
+      let videoTag = null;
+
+      function readStorage() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.goal === "number" && Array.isArray(parsed.items)) {
+            data = parsed;
+          }
+        } catch (e) {
+          data = { goal: 2650, items: [] };
+        }
+      }
+
+      function writeStorage() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(data));
+        } catch (e) {
+          // Sin acción si el almacenamiento está restringido
+        }
+      }
+
+      function renderUI() {
+        const eaten = data.items
+          .filter((x) => x.kind === "food")
+          .reduce((sum, x) => sum + x.kcal, 0);
+        const burned = data.items
+          .filter((x) => x.kind === "exercise")
+          .reduce((sum, x) => sum + x.kcal, 0);
+        const net = eaten - burned;
+        const left = data.goal - net;
+
+        document.getElementById("goalOut").textContent = data.goal;
+        document.getElementById("netOut").textContent = net;
+        document.getElementById("leftOut").textContent = left;
+        document.getElementById("goalField").value = data.goal;
+
+        const list = document.getElementById("entryList");
+        list.innerHTML = "";
+
+        if (data.items.length === 0) {
+          list.innerHTML = '<li class="entry"><span class="entry-sub">Todavía no hay registros hoy.</span></li>';
+          return;
+        }
+
+        data.items.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = item.kind === "exercise" ? "entry exercise" : "entry";
+
+          const leftCol = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "entry-title";
+          title.textContent = item.title;
+
+          const sub = document.createElement("div");
+          sub.className = "entry-sub";
+          const kindTxt = item.kind === "food" ? "Comida" : "Ejercicio";
+          sub.textContent = item.grams ? `${kindTxt} · ${item.grams} g` : kindTxt;
+
+          leftCol.appendChild(title);
+          leftCol.appendChild(sub);
+
+          const rightCol = document.createElement("div");
+          rightCol.style.display = "flex";
+          rightCol.style.alignItems = "center";
+          rightCol.style.gap = "8px";
+
+          const badge = document.createElement("span");
+          badge.className = item.kind === "food" ? "kcal-in" : "kcal-out";
+          badge.textContent = (item.kind === "food" ? "+" : "-") + item.kcal + " kcal";
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "danger";
+          del.textContent = "X";
+          del.addEventListener("click", () => {
+            data.items = data.items.filter((row) => row.id !== item.id);
+            writeStorage();
+            renderUI();
+          });
+
+          rightCol.appendChild(badge);
+          rightCol.appendChild(del);
+
+          li.appendChild(leftCol);
+          li.appendChild(rightCol);
+          list.appendChild(li);
+        });
+      }
+
+      function addItem(title, kind, kcal, grams) {
+        const cleanTitle = String(title || "").trim();
+        const numKcal = Number(kcal);
+        const numGrams = Number(grams);
+        if (!cleanTitle || !Number.isFinite(numKcal) || numKcal <= 0) return;
+
+        data.items.unshift({
+          id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+          title: cleanTitle,
+          kind: kind === "exercise" ? "exercise" : "food",
+          kcal: Math.round(numKcal),
+          grams: Number.isFinite(numGrams) && numGrams > 0 ? Math.round(numGrams) : null
+        });
+        writeStorage();
+        renderUI();
+      }
+
+      function recalcEstimate(updateManualKcal) {
+        const gInput = document.getElementById("aiGrams");
+        const kInput = document.getElementById("aiKcal");
+        const catSel = document.getElementById("dishCategory");
+        const nameInput = document.getElementById("aiName");
+
+        const grams = Math.max(10, Number(gInput.value) || 250);
+        const factor = Number(catSel.value) || 1.65;
+        const computedKcal = Math.round(grams * factor);
+
+        gInput.value = grams;
+        if (updateManualKcal) {
+          kInput.value = computedKcal;
+        }
+
+        const shownKcal = updateManualKcal ? computedKcal : (Number(kInput.value) || computedKcal);
+
+        if (!nameInput.value.trim()) {
+          const selected = catSel.options[catSel.selectedIndex];
+          nameInput.value = selected ? selected.getAttribute("data-name") : "Plato";
+        }
+
+        document.getElementById("aiSummary").textContent = `${grams} g · ~${shownKcal} kcal`;
+      }
+
+      function stopCam() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((t) => t.stop());
+          mediaStream = null;
+        }
+        videoTag = null;
+        document.getElementById("camSnapBtn").disabled = true;
+        document.getElementById("camStopBtn").disabled = true;
+      }
+
+      async function openCam() {
+        const msg = document.getElementById("camMsg");
+        const frame = document.getElementById("camFrame");
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          msg.textContent = "Cámara no disponible aquí; usa 'Subir foto'.";
+          return;
+        }
+
+        try {
+          stopCam();
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          videoTag = document.createElement("video");
+          videoTag.autoplay = true;
+          videoTag.playsInline = true;
+          videoTag.srcObject = mediaStream;
+
+          frame.innerHTML = "";
+          frame.appendChild(videoTag);
+
+          document.getElementById("camSnapBtn").disabled = false;
+          document.getElementById("camStopBtn").disabled = false;
+          msg.textContent = "Cámara encendida. Toca 'Capturar' sobre el plato.";
+        } catch (err) {
+          msg.textContent = "Permiso de cámara denegado o no disponible; usa 'Subir foto'.";
+        }
+      }
+
+      function paintCanvas(c) {
+        const frame = document.getElementById("camFrame");
+        frame.innerHTML = "";
+        const img = document.createElement("img");
+        img.className = "snap-img";
+        img.src = c.toDataURL("image/jpeg", 0.85);
+        frame.appendChild(img);
+
+        recalcEstimate(true);
+        document.getElementById("camMsg").textContent = "Foto guardada en vista previa. Elige alimento y gramos.";
+      }
+
+      function snapCam() {
+        if (!videoTag) return;
+        const c = document.createElement("canvas");
+        c.width = videoTag.videoWidth || 640;
+        c.height = videoTag.videoHeight || 480;
+        c.getContext("2d").drawImage(videoTag, 0, 0, c.width, c.height);
+        stopCam();
+        paintCanvas(c);
+      }
+
+      function loadPhotoFile(evt) {
+        const file = evt.target.files && evt.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const c = document.createElement("canvas");
+            c.width = img.width || 640;
+            c.height = img.height || 480;
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            stopCam();
+            paintCanvas(c);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById("saveGoalBtn").addEventListener("click", () => {
+        const val = Number(document.getElementById("goalField").value);
+        if (Number.isFinite(val) && val >= 800 && val <= 8000) {
+          data.goal = Math.round(val);
+          writeStorage();
+          renderUI();
+        }
+      });
+
+      document.getElementById("manualForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        addItem(
+          document.getElementById("foodName").value,
+          document.getElementById("foodType").value,
+          document.getElementById("foodKcal").value,
+          document.getElementById("foodGrams").value
+        );
+        document.getElementById("foodName").value = "";
+        document.getElementById("foodGrams").value = "";
+        document.getElementById("foodKcal").value = "";
+      });
+
+      document.getElementById("camStartBtn").addEventListener("click", openCam);
+      document.getElementById("camSnapBtn").addEventListener("click", snapCam);
+      document.getElementById("camStopBtn").addEventListener("click", () => {
+        stopCam();
+        document.getElementById("camFrame").innerHTML =
+          '<span style="color:#cbd5e1; font-size:0.9rem; padding:16px; text-align:center;">Cámara apagada.</span>';
+        document.getElementById("camMsg").textContent = "Cámara detenida.";
+      });
+      document.getElementById("camFileInput").addEventListener("change", loadPhotoFile);
+
+      document.getElementById("dishCategory").addEventListener("change", () => {
+        document.getElementById("aiName").value = "";
+        recalcEstimate(true);
+      });
+
+      document.getElementById("aiGrams").addEventListener("input", () => {
+        recalcEstimate(true);
+      });
+
+      document.getElementById("aiKcal").addEventListener("input", () => {
+        recalcEstimate(false);
+      });
+
+      document.getElementById("aiSaveBtn").addEventListener("click", () => {
+        const name = document.getElementById("aiName").value.trim() || "Plato";
+        const kcal = document.getElementById("aiKcal").value;
+        const grams = document.getElementById("aiGrams").value;
+        addItem(name, "food", kcal, grams);
+        document.getElementById("aiName").value = "";
+      });
+      
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        data.items = [];
+        writeStorage();
+        renderUI();
+      });
+      
+      readStorage();
+      recalcEstimate(true);
+      renderUI();
+          })();
+        </script>
+      </body>
+      </html>
+      -1 cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      
+      <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
+        Ingresa tu API Key gratuita de <strong>Google Gemini</strong> para generar encuestas dinámicas de 30 preguntas y recibir diagnósticos personalizados en tiempo real. Si la dejas vacía, la app usará su motor heurístico local integrado.
+      </p>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Google Gemini API Key (Opcional)</label>
+          <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500" />
+        </div>
+      
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Enfoque para generar 30 preguntas nuevas</label>
+          <select id="ai-focus-select" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500">
+            <option value="general">Equilibrado (Sueño, Fuerza, Energía y Nutrición)</option>
+            <option value="gym">Atleta / Hipertrofia y Rendimiento Deportivo</option>
+            <option value="stress">Alto Estrés, Oficina y Recuperación Mental</option>
+            <option value="longevity">Longevidad, Metabolismo y Salud Cardiovascular</option>
+          </select>
+        </div>
+      
+        <div id="ai-modal-status" class="hidden text-xs p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-300"></div>
+      
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="saveApiKey()" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-600 transition cursor-pointer">
+            Guardar Key
+          </button>
+          <button onclick="generateDynamicQuestions()" id="btn-gen-questions" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer">
+            Generar 30 Preguntas IA
+          </button>
+        </div>
+      </div>
+          </div>
+        </div>
+      
+        <script>
+          const defaultQuestions = [
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Cuántas horas duermes en promedio cada noche?",
+        options: [
+          { text: "Menos de 5.5 horas", score: 1 },
+          { text: "Entre 5.5 y 6.5 horas", score: 2 },
+          { text: "Entre 7 y 8.5 horas de forma constante", score: 4 },
+          { text: "Más de 9 horas pero me despierto cansado", score: 2 }
+        ],
+        leakTip: "Dormir menos de 7 horas reduce drásticamente la producción nocturna de testosterona.",
+        improveTip: "Asegurar un bloque continuo de 7.5 a 8 horas de sueño profundo.",
+        actionTip: "Fija una alarma para ir a dormir y apaga pantallas 45 minutos antes."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Con qué frecuencia te despiertas sintiéndote realmente descansado y con energía?",
+        options: [
+          { text: "Casi nunca (0-1 días a la semana)", score: 1 },
+          { text: "A veces (2-3 días a la semana)", score: 2 },
+          { text: "La mayoría de los días (4-5 días)", score: 3 },
+          { text: "Casi todos los días (6-7 días)", score: 4 }
+        ],
+        leakTip: "El sueño fragmentado o superficial impide alcanzar las fases REM necesarias para la síntesis hormonal.",
+        improveTip: "Mejorar la arquitectura y profundidad del sueño nocturno.",
+        actionTip: "Mantén tu habitación completamente oscura y fresca (18°C–20°C)."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Roncas fuerte o te despiertas con sensación de falta de aire o boca muy seca?",
+        options: [
+          { text: "Sí, frecuentemente", score: 1 },
+          { text: "Ocasionalmente", score: 2 },
+          { text: "Rara vez", score: 3 },
+          { text: "Nunca", score: 4 }
+        ],
+        leakTip: "La apnea del sueño o mala respiración nocturna eleva el cortisol y bloquea la testosterona.",
+        improveTip: "Optimizar la oxigenación nocturna y descartar apnea del sueño.",
+        actionTip: "Evita cenas pesadas 3 horas antes de dormir y prueba dormir de lado."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Qué tan consistente es tu hora de acostarte y despertarte entre semana y fines de semana?",
+        options: [
+          { text: "Totalmente irregular (varía más de 3 horas)", score: 1 },
+          { text: "Algo irregular (varía 1.5 a 2 horas)", score: 2 },
+          { text: "Bastante estable (varía menos de 1 hora)", score: 3 },
+          { text: "Muy estricta todos los días", score: 4 }
+        ],
+        leakTip: "El 'jetlag social' desincroniza tu ritmo circadiano y la liberación matutina de hormonas.",
+        improveTip: "Estabilizar tu reloj biológico circadiano.",
+        actionTip: "Despiértate a la misma hora todos los días y recibe 10 min de luz solar al salir."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Usas el teléfono móvil o pantallas brillantes en la cama justo antes de dormir?",
+        options: [
+          { text: "Sí, más de 45 minutos cada noche", score: 1 },
+          { text: "Sí, unos 20-30 minutos", score: 2 },
+          { text: "Solo unos minutos con filtro de luz azul", score: 3 },
+          { text: "No uso pantallas en la cama", score: 4 }
+        ],
+        leakTip: "La luz azul nocturna suprime la melatonina, retrasando el pico hormonal de la madrugada.",
+        improveTip: "Reducir la exposición a luz artificial por la noche.",
+        actionTip: "Activa el modo noche automático a las 20:00 y deja el móvil fuera de tu alcance."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Cómo describirías tu nivel de estrés laboral, académico o personal actual?",
+        options: [
+          { text: "Abrumador y constante", score: 1 },
+          { text: "Alto varios días a la semana", score: 2 },
+          { text: "Moderado y manejable", score: 3 },
+          { text: "Bajo, me siento en control", score: 4 }
+        ],
+        leakTip: "El cortisol crónicamente elevado compite directamente con los precursores de la testosterona.",
+        improveTip: "Bajar los picos diarios de cortisol y tensión nerviosa.",
+        actionTip: "Practica 5 minutos de respiración diafragmática lenta (4s inhalar, 6s exhalar) al terminar tu jornada."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Con qué frecuencia notas erecciones matutinas espontáneas?",
+        options: [
+          { text: "Casi nunca", score: 1 },
+          { text: "1 a 2 veces por semana", score: 2 },
+          { text: "3 a 4 veces por semana", score: 3 },
+          { text: "Casi todas las mañanas", score: 4 }
+        ],
+        leakTip: "La baja frecuencia de respuesta vascular matutina es un marcador temprano de fatiga hormonal o vascular.",
+        improveTip: "Mejorar la circulación sanguínea nocturna y el descanso profundo.",
+        actionTip: "Prioriza el sueño reparador y añade alimentos ricos en nitratos naturales (remolacha, espinacas)."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Consumes cafeína (café, bebidas energéticas, pre-entrenos) después de las 3:00 PM?",
+        options: [
+          { text: "Sí, casi todos los días", score: 1 },
+          { text: "3 a 4 veces por semana", score: 2 },
+          { text: "Rara vez", score: 3 },
+          { text: "Nunca, corto la cafeína temprano", score: 4 }
+        ],
+        leakTip: "La cafeína vespertina reduce el sueño profundo incluso si logras quedarte dormido.",
+        improveTip: "Eliminar estimulantes en la segunda mitad del día.",
+        actionTip: "Establece las 14:00 horas como límite máximo para cualquier bebida con cafeína."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cuántos días a la semana realizas entrenamiento de fuerza (pesas, calistenia, resistencia)?",
+        options: [
+          { text: "0 días (no entreno fuerza)", score: 1 },
+          { text: "1 a 2 días por semana", score: 2 },
+          { text: "3 a 5 días por semana de forma intensa", score: 4 },
+          { text: "7 días sin descanso (sobreentrenamiento)", score: 2 }
+        ],
+        leakTip: "La falta de estímulo mecánico pesado o el exceso sin descanso frenan la respuesta anabólica.",
+        improveTip: "Establecer una rutina óptima de fuerza de 3 a 5 sesiones semanales.",
+        actionTip: "Programa 4 días de entrenamiento de fuerza con al menos 2 días completos de descanso."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Incluyes ejercicios multiarticulares pesados (sentadillas, peso muerto, dominadas, press)?",
+        options: [
+          { text: "No hago ejercicio o solo máquinas ligeras", score: 1 },
+          { text: "Rara vez", score: 2 },
+          { text: "A veces", score: 3 },
+          { text: "Son la base de mi entrenamiento", score: 4 }
+        ],
+        leakTip: "Entrenar solo músculos pequeños genera una respuesta endocrina mínima.",
+        improveTip: "Basar tus sesiones en movimientos compuestos que recluten grandes grupos musculares.",
+        actionTip: "Inicia cada entrenamiento con 1 o 2 ejercicios multiarticulares pesados (6–10 repeticiones)."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cómo estimas tu porcentaje de grasa corporal actual?",
+        options: [
+          { text: "Obesidad / Grasa abdominal muy marcada (+28%)", score: 1 },
+          { text: "Sobrepeso moderado (22% – 27%)", score: 2 },
+          { text: "Promedio saludable (16% – 21%)", score: 3 },
+          { text: "Atlético / Definido (10% – 15%)", score: 4 }
+        ],
+        leakTip: "El exceso de tejido adiposo aumenta la enzima aromatasa, que convierte testosterona en estrógeno.",
+        improveTip: "Reducir el porcentaje de grasa corporal hacia un rango atlético (12%–16%).",
+        actionTip: "Aplica un déficit calórico moderado de 300-400 kcal diarias manteniendo alta la proteína."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cuántos pasos diarios caminas o cuánta actividad física ligera haces fuera del gimnasio?",
+        options: [
+          { text: "Menos de 3,000 pasos (muy sedentario)", score: 1 },
+          { text: "Entre 3,000 y 6,000 pasos", score: 2 },
+          { text: "Entre 6,000 y 9,000 pasos", score: 3 },
+          { text: "Más de 9,000 pasos diarios", score: 4 }
+        ],
+        leakTip: "El sedentarismo prolongado reduce la sensibilidad a la insulina y la salud metabólica.",
+        improveTip: "Aumentar tu movimiento diario no asociado al ejercicio (NEAT).",
+        actionTip: "Camina 10 minutos después de cada comida principal para llegar a 8,000+ pasos diarios."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Has notado pérdida de fuerza o dificultad para ganar músculo en los últimos 6 meses?",
+        options: [
+          { text: "Sí, me siento cada vez más débil", score: 1 },
+          { text: "Estoy totalmente estancado", score: 2 },
+          { text: "Progreso lentamente", score: 3 },
+          { text: "Sigo progresando en cargas o repeticiones", score: 4 }
+        ],
+        leakTip: "El estancamiento prolongado indica falta de sobrecarga progresiva o recuperación insuficiente.",
+        improveTip: "Reactivar la progresión de cargas y la síntesis proteica.",
+        actionTip: "Registra tus pesos en cada sesión y busca sumar 1 repetición o 1 kg cada dos semanas."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Realizas entrenamiento cardiovascular de alta intensidad (HIIT / sprints) ocasionalmente?",
+        options: [
+          { text: "Nunca hago cardio", score: 1 },
+          { text: "Solo cardio muy largo y agotador (+60 min diarios)", score: 2 },
+          { text: "1 a 2 sesiones cortas de alta intensidad a la semana", score: 4 },
+          { text: "Caminatas suaves ocasionales", score: 3 }
+        ],
+        leakTip: "El exceso de cardio de resistencia extenuante eleva el cortisol, mientras que el sedentarismo limita el flujo sanguíneo.",
+        improveTip: "Incorporar sesiones breves de alta intensidad sin exceder el volumen.",
+        actionTip: "Añade 15 minutos de intervalos (30s rápido / 60s suave) 2 veces por semana."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cómo te recuperas muscularmente después de entrenar?",
+        options: [
+          { text: "Me quedo adolorido por 4 o 5 días", score: 1 },
+          { text: "Tardo 3 días en recuperarme", score: 2 },
+          { text: "En 48 horas estoy listo", score: 3 },
+          { text: "Me recupero rápido y con buena energía", score: 4 }
+        ],
+        leakTip: "La inflamación muscular prolongada sugiere déficit de nutrientes o descanso insuficiente.",
+        improveTip: "Acelerar la recuperación neuromuscular post-entrenamiento.",
+        actionTip: "Asegura 1.6–2g de proteína por kg de peso corporal e hidrátate con electrolitos."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cuánto tiempo pasas sentado de forma continua al día (trabajo, estudio, pantallas)?",
+        options: [
+          { text: "Más de 10 horas al día", score: 1 },
+          { text: "Entre 7 y 9 horas", score: 2 },
+          { text: "Entre 4 y 6 horas", score: 3 },
+          { text: "Menos de 4 horas", score: 4 }
+        ],
+        leakTip: "Estar sentado más de 8 horas al día empeora la circulación pélvica y la sensibilidad metabólica.",
+        improveTip: "Interrumpir los bloques prolongados de sedentarismo.",
+        actionTip: "Levántate 3 minutos cada hora para estirar caderas y caminar."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo describirías tu nivel de energía general a mitad de la tarde (3:00 PM – 5:00 PM)?",
+        options: [
+          { text: "Agotamiento total, necesito dormir", score: 1 },
+          { text: "Bajón fuerte de energía y concentración", score: 2 },
+          { text: "Ligero cansancio manejable", score: 3 },
+          { text: "Energía estable y productiva", score: 4 }
+        ],
+        leakTip: "Los bajones vespertinos severos suelen deberse a picos de glucosa o fatiga adrenal.",
+        improveTip: "Mantener niveles estables de glucosa y energía durante toda la tarde.",
+        actionTip: "Evita almuerzos cargados de harinas refinadas y prioriza proteínas + vegetales."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo está tu impulso, motivación y ambición para afrontar retos diarios?",
+        options: [
+          { text: "Muy bajos, siento apatía constante", score: 1 },
+          { text: "Me cuesta arrancar la mayoría de los días", score: 2 },
+          { text: "Buenos en general", score: 3 },
+          { text: "Altos, me siento determinado y enfocado", score: 4 }
+        ],
+        leakTip: "La testosterona modula los receptores de dopamina; niveles bajos reducen la motivación.",
+        improveTip: "Estimular el eje dopamina-testosterona mediante logros progresivos.",
+        actionTip: "Completa tu tarea más exigente en los primeros 90 minutos del día."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo calificarías tu libido o deseo sexual en los últimos 3 meses?",
+        options: [
+          { text: "Prácticamente nulo", score: 1 },
+          { text: "Notable disminución respecto a antes", score: 2 },
+          { text: "Moderado y estable", score: 3 },
+          { text: "Alto y saludable", score: 4 }
+        ],
+        leakTip: "Una caída sostenida de la libido es uno de los indicadores más directos de desajuste hormonal o estrés.",
+        improveTip: "Restaurar la vitalidad neuroendocrina y reducir factores inhibidores.",
+        actionTip: "Revisa tu descanso, reduce el estrés y asegura grasas saludables y zinc en tu dieta."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Experimentas irritabilidad, cambios bruscos de humor o ansiedad sin razón clara?",
+        options: [
+          { text: "Sí, casi todos los días", score: 1 },
+          { text: "Varios días a la semana", score: 2 },
+          { text: "Rara vez", score: 3 },
+          { text: "Me siento emocionalmente estable", score: 4 }
+        ],
+        leakTip: "El desequilibrio entre cortisol, estrógeno y testosterona afecta la estabilidad emocional.",
+        improveTip: "Regular el sistema nervioso y mejorar la resiliencia al estrés.",
+        actionTip: "Incorpora desconexión digital diaria y actividad física al aire libre."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo es tu claridad mental y capacidad de concentración?",
+        options: [
+          { text: "Tengo 'niebla mental' frecuente", score: 1 },
+          { text: "Me distraigo con mucha facilidad", score: 2 },
+          { text: "Buena concentración en general", score: 3 },
+          { text: "Mente ágil, clara y enfocada", score: 4 }
+        ],
+        leakTip: "La niebla mental suele acompañar a la falta de sueño profundo y deficiencias de micronutrientes.",
+        improveTip: "Eliminar la fatiga cognitiva y mejorar el enfoque sostenido.",
+        actionTip: "Hidrátate con 500 ml de agua al despertar y trabaja en bloques de 50 minutos sin distracciones."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Con qué frecuencia te expones directamente a la luz solar (sin cristal de por medio)?",
+        options: [
+          { text: "Casi nunca (paso el día bajo techo)", score: 1 },
+          { text: "Menos de 10 minutos al día", score: 2 },
+          { text: "15 a 25 minutos varios días a la semana", score: 3 },
+          { text: "Más de 20-30 minutos diarios al aire libre", score: 4 }
+        ],
+        leakTip: "La falta de luz solar reduce la vitamina D, una prohormona esencial para sintetizar testosterona.",
+        improveTip: "Optimizar tus niveles naturales de Vitamina D3 mediante exposición solar.",
+        actionTip: "Toma 15 a 20 minutos de sol directo en brazos y rostro antes de las 11:00 AM."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Sientes confianza y seguridad en ti mismo en situaciones sociales o competitivas?",
+        options: [
+          { text: "Me siento inseguro y evitativo", score: 1 },
+          { text: "Me cuesta sentirme seguro", score: 2 },
+          { text: "Me siento cómodo la mayoría de veces", score: 3 },
+          { text: "Alta seguridad y temple", score: 4 }
+        ],
+        leakTip: "La postura, el estrés crónico y el agotamiento físico impactan tanto la psicología como la química hormonal.",
+improveTip: "Fortalecer la respuesta positiva ante desafíos físicos y mentales.",
+actionTip: "Mantén postura erguida y establece metas semanales medibles en tu entrenamiento."
+      },
+      {
+category: "Nutrición y Hábitos",
+question: "¿Consumes suficientes grasas saludables diariamente (huevos enteros, aguacate, aceite de oliva, frutos secos)?",
+options: [
+  { text: "No, llevo una dieta muy baja en grasas", score: 1 },
+  { text: "Muy pocas veces a la semana", score: 2 },
+  { text: "Incluyo algunas fuentes casi a diario", score: 3 },
+  { text: "Sí, son parte esencial de mis comidas", score: 4 }
+],
+leakTip: "El colesterol bueno y las grasas monoinsaturadas/saturadas son la materia prima para fabricar testosterona.",
+improveTip: "Asegurar un aporte diario de grasas saludables (25%–35% de tus calorías).",
+actionTip: "Incluye 2–3 huevos enteros, medio aguacate o 2 cucharadas de aceite de oliva extra virgen al día."
+      },
+      {
+category: "Nutrición y Hábitos",
+question: "¿Con qué frecuencia consumes alcohol?",
+options: [
+  { text: "4 o más días a la semana / borracheras", score: 1 },
+  { text: "2 a 3 días por semana", score: 2 },
+  { text: "Ocasionalmente (1 vez cada 15 días)", score: 3 },
+  { text: "Nunca o casi nunca", score: 4 }
+],
+leakTip: "El alcohol reduce la testosterona hasta por 24–48 horas y aumenta su conversión a estrógenos.",
+improveTip: "Minimizar el impacto tóxico del alcohol sobre el eje hormonal y el hígado.",
+actionTip: "Limita el alcohol a ocasiones puntuales y nunca bebas antes de dormir."
+      },
+      {
+category: "Nutrición y Hábitos",
+question: "¿Qué tanto azúcar añadido, refrescos y comida ultraprocesada consumes?",
+options: [
+  { text: "Todos los días", score: 1 },
+  { text: "4 a 5 veces por semana", score: 2 },
+  { text: "1 a 2 veces por semana", score: 3 },
+  { text: "Rara vez, como comida real", score: 4 }
+],
+leakTip: "Los picos frecuentes de azúcar e insulina provocan caídas temporales de testosterona.",
+improveTip: "Reducir el consumo de azúcares refinados y ultraprocesados.",
+actionTip: "Sustituye refrescos y dulces industriales por agua, frutas enteras y snacks naturales."
+      },
+      {
+category: "Nutrición y Hábitos",
+question: "¿Consumes alimentos ricos en Zinc y Magnesio (carnes magras, mariscos, semillas de calabaza, espinacas, cacao puro)?",
+options: [
+  { text: "Casi nunca", score: 1 },
+  { text: "De vez en cuando", score: 2 },
+  { text: "Varios días a la semana", score: 3 },
+  { text: "Diariamente", score: 4 }
+],
+leakTip: "El zinc y el magnesio son cofactores minerales indispensables para las enzimas que producen testosterona.",
+improveTip: "Cubrir tus requerimientos diarios de Zinc y Magnesio.",
+actionTip: "Añade un puñado de semillas de calabaza, carne roja magra o verduras de hoja verde cada día."
+      },
+      {
+category: "Nutrición y Hábitos",
+question: "¿Calientas comida en envases de plástico en el microondas o bebes de botellas plásticas expuestas al calor?",
+options: [
+  { text: "Sí, todos los días", score: 1 },
+  { text: "Con frecuencia", score: 2 },
+  { text: "Rara vez", score: 3 },
+  { text: "Uso vidrio o acero inoxidable", score: 4 }
+],
+leakTip: "Los plásticos calentados liberan disruptores endocrinos (BPA, ftalatos) que imitan estrógenos.",
+improveTip: "Reducir la exposición diaria a disruptores endocrinos.",
+actionTip: "Usa recipientes de vidrio o cerámica para calentar alimentos y botella de acero inoxidable."
+      },
+      {
+category: "Nutrición y Hábitos",
+question: "¿Cuál es tu consumo diario de proteína de alta calidad?",
+options: [
+  { text: "Bajo (menos de 0.8g por kg de peso)", score: 1 },
+  { text: "Moderado-bajo (1g por kg)", score: 2 },
+  { text: "Adecuado (1.4g – 1.6g por kg)", score: 3 },
+  { text: "Óptimo (1.6g – 2.2g por kg)", score: 4 }
+],
+leakTip: "Un déficit proteico eleva la globulina fijadora (SHBG), reduciendo la testosterona libre disponible.",
+improveTip: "Alcanzar una ingesta óptima de proteínas completas en cada comida.",
+actionTip: "Incluye una porción clara de proteína (huevos, pollo, pescado, carne, legumbres) en desayuno, almuerzo y cena."
+      },
+      {
+category: "Nutrición y Hábitos",
+question: "¿Fumas tabaco, vapeas o consumes nicotina?",
+options: [
+  { text: "Sí, diariamente", score: 1 },
+  { text: "Ocasionalmente / Socialmente", score: 2 },
+  { text: "Lo dejé recientemente", score: 3 },
+  { text: "No fumo ni vapeo", score: 4 }
+],
+leakTip: "El humo y los químicos del vapeo dañan el endotelio vascular y reducen la oxigenación tisular.",
+improveTip: "Mantener tus vías respiratorias y sistema vascular libres de toxinas.",
+actionTip: "Evita cualquier forma de combustión o vapeo para proteger tu circulación y rendimiento."
+      }
+    ];
+
+    let questions = [...defaultQuestions];
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+
+    function startQuiz() {
+      currentIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+      document.getElementById('total-q-num').textContent = questions.length;
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      document.getElementById('quiz-category-badge').textContent = q.category;
+      document.getElementById('current-q-num').textContent = currentIndex + 1;
+      document.getElementById('question-text').textContent = q.question;
+
+      const pct = ((currentIndex + 1) / questions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+const isSelected = userAnswers[currentIndex] === idx;
+const btn = document.createElement('button');
+btn.className = `option-btn w-full text-left p-4 sm:p-5 rounded-2xl border border-slate-700/80 bg-slate-900/60 flex items-center justify-between gap-4 cursor-pointer ${isSelected ? 'selected' : ''}`;
+btn.innerHTML = `
+  <span class="text-sm sm:text-base font-medium ${isSelected ? 'text-white' : 'text-slate-200'}">${opt.text}</span>
+  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? 'border-sky-400 bg-sky-400 text-slate-950' : 'border-slate-600'}">
+    ${isSelected ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+  </span>
+`;
+btn.onclick = () => selectOption(idx);
+container.appendChild(btn);
+      });
+
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next-label').textContent = currentIndex === questions.length - 1 ? 'Ver Resultados e IA' : 'Siguiente';
+    }
+
+    function selectOption(optionIdx) {
+      userAnswers[currentIndex] = optionIdx;
+      renderQuestion();
+
+      setTimeout(() => {
+if (currentIndex < questions.length - 1) {
+  currentIndex++;
+  renderQuestion();
+} else {
+  calculateResults();
+}
+      }, 260);
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+currentIndex--;
+renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (userAnswers[currentIndex] === null) {
+alert("Por favor selecciona una opción antes de continuar.");
+return;
+      }
+      if (currentIndex < questions.length - 1) {
+currentIndex++;
+renderQuestion();
+      } else {
+calculateResults();
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-welcome').classList.remove('hidden');
+    }
+
+    function calculateResults() {
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-results').classList.remove('hidden');
+
+      let totalPoints = 0;
+      const maxPoints = questions.length * 4;
+      const minPoints = questions.length * 1;
+      const categoryStats = {};
+
+      questions.forEach((q, idx) => {
+const chosenIdx = userAnswers[idx] !== null ? userAnswers[idx] : 0;
+const score = q.options[chosenIdx].score;
+totalPoints += score;
+
+if (!categoryStats[q.category]) {
+  categoryStats[q.category] = { earned: 0, max: 0 };
+}
+categoryStats[q.category].earned += score;
+categoryStats[q.category].max += 4;
+      });
+
+      const normalizedScore = Math.round(((totalPoints - minPoints) / (maxPoints - minPoints)) * 100);
+
+      const ring = document.getElementById('score-ring');
+      const circumference = 326.72;
+      const offset = circumference - (normalizedScore / 100) * circumference;
+      setTimeout(() => {
+ring.style.strokeDashoffset = offset;
+      }, 100);
+
+      document.getElementById('final-score-num').textContent = normalizedScore;
+
+      let tier = "";
+      let rangeText = "";
+      let desc = "";
+      let ringColor = "#38bdf8";
+
+      if (normalizedScore >= 80) {
+tier = "Entorno Hormonal Óptimo";
+rangeText = "Estimación: 680 – 880 ng/dL";
+desc = "Tus hábitos de sueño, entrenamiento de fuerza y nutrición crean un entorno ideal para mantener niveles altos de vitalidad y testosterona.";
+ringColor = "#10b981";
+      } else if (normalizedScore >= 60) {
+tier = "Rango Saludable / Intermedio";
+rangeText = "Estimación: 480 – 679 ng/dL";
+desc = "Tienes una base sólida, pero existen hábitos específicos donde estás perdiendo puntos importantes que limitan tu máximo potencial.";
+ringColor = "#38bdf8";
+      } else if (normalizedScore >= 40) {
+tier = "Rango Subóptimo / Fatiga";
+rangeText = "Estimación: 320 – 479 ng/dL";
+desc = "Varios factores de estilo de vida (sueño, estrés o sedentarismo) están frenando tu producción natural. Con ajustes puntuales puedes mejorar mucho.";
+ringColor = "#f59e0b";
+      } else {
+tier = "Alerta de Desgaste Hormonal";
+rangeText = "Estimación: < 320 ng/dL";
+desc = "Tus respuestas reflejan un alto desgaste físico o metabólico. Prioriza las recomendaciones de la IA y considera realizarte un perfil hormonal en sangre.";
+ringColor = "#f43f5e";
+      }
+
+      ring.style.stroke = ringColor;
+      document.getElementById('result-tier-badge').textContent = tier;
+      document.getElementById('result-title').textContent = rangeText;
+      document.getElementById('result-description').textContent = desc;
+
+      const breakdownContainer = document.getElementById('category-breakdown');
+      breakdownContainer.innerHTML = '';
+
+      Object.entries(categoryStats).forEach(([catName, stat]) => {
+const catPct = Math.round((stat.earned / stat.max) * 100);
+let barColor = "bg-sky-400";
+if (catPct >= 75) barColor = "bg-emerald-400";
+else if (catPct < 50) barColor = "bg-rose-400";
+else if (catPct < 65) barColor = "bg-amber-400";
+
+breakdownContainer.innerHTML += `
+  <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-sm font-semibold text-white">${catName}</span>
+      <span class="text-xs font-bold text-slate-300">${catPct}%</span>
+    </div>
+    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+      <div class="h-full ${barColor} transition-all duration-700" style="width: ${catPct}%"></div>
+    </div>
+  </div>
+`;
+      });
+
+      runAiDiagnostic(false);
+    }
+
+    async function runAiDiagnostic(forceRefresh = false) {
+      const subtitleEl = document.getElementById('ai-diagnostic-subtitle');
+      const weakAnswers = [];
+
+      questions.forEach((q, idx) => {
+const chosenIdx = userAnswers[idx] !== null ? userAnswers[idx] : 0;
+const opt = q.options[chosenIdx];
+if (opt.score <= 2) {
+  weakAnswers.push({
+    category: q.category,
+    question: q.question,
+    answer: opt.text,
+    score: opt.score,
+    leakTip: q.leakTip || `Bajo rendimiento en: ${q.question}`,
+    improveTip: q.improveTip || `Optimizar el área de ${q.category}`,
+    actionTip: q.actionTip || `Aplica hábitos saludables consistentes en ${q.category}.`
+  });
+}
+      });
+
+      weakAnswers.sort((a, b) => a.score - b.score);
+      const apiKey = localStorage.getItem('gemini_api_key') || '';
+
+      if (apiKey.trim().length > 10) {
+subtitleEl.textContent = "Conectando con Gemini AI para auditar tus respuestas...";
+try {
+  const prompt = `Actúa como un coach de rendimiento físico y salud hormonal. Analiza estas respuestas débiles de un usuario en su test de 30 preguntas:
+${JSON.stringify(weakAnswers.slice(0, 8))}
+Responde ÚNICAMENTE en formato JSON válido con esta estructura exacta (sin markdown):
+{
+  "losing": ["punto 1 en qué está perdiendo", "punto 2", "punto 3"],
+  "improve": ["punto 1 qué debe mejorar", "punto 2", "punto 3"],
+  "how": ["acción práctica paso a paso 1", "acción 2", "acción 3"]
+}`;
+
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }]
+    })
+  });
+
+  if (response.ok) {
+    const data = await response.json();
+    let rawText = data.candidates[0].content.parts[0].text;
+    rawText = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(rawText);
+
+    renderDiagnosticLists(parsed.losing, parsed.improve, parsed.how);
+    subtitleEl.textContent = "Diagnóstico generado en vivo por Google Gemini AI";
+    return;
+  }
+} catch (err) {
+  console.warn("Fallo llamada a Gemini, usando motor heurístico local:", err);
+}
+      }
+
+      subtitleEl.textContent = "Auditoría completada por el Motor Heurístico Integrado";
+
+      if (weakAnswers.length === 0) {
+renderDiagnosticLists(
+  ["No tienes fugas críticas: obtuviste puntuación alta en las 30 preguntas."],
+  ["Mantener la consistencia semanal y evitar el exceso de estrés acumulado."],
+  ["Continúa con tu rutina de fuerza, 7.5–8h de sueño y realiza analíticas preventivas anuales."]
+);
+return;
+      }
+
+      const topLeaks = weakAnswers.slice(0, 4);
+      const losingList = topLeaks.map(item => `<strong>[${item.category}]</strong> ${item.leakTip}`);
+      const improveList = topLeaks.map(item => item.improveTip);
+      const howList = topLeaks.map(item => item.actionTip);
+
+      renderDiagnosticLists(losingList, improveList, howList);
+    }
+
+    function renderDiagnosticLists(losingArr, improveArr, howArr) {
+      const formatList = (arr, bulletColor) => arr.map(text => `
+<div class="flex items-start gap-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+  <span class="w-1.5 h-1.5 rounded-full ${bulletColor} mt-2 shrink-0"></span>
+  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${text}</p>
+</div>
+      `).join('');
+
+      document.getElementById('ai-losing-content').innerHTML = formatList(losingArr, 'bg-rose-400');
+      document.getElementById('ai-improve-content').innerHTML = formatList(improveArr, 'bg-amber-400');
+      document.getElementById('ai-how-content').innerHTML = formatList(howArr, 'bg-emerald-400');
+    }
+
+    function openAiModal() {
+      const savedKey = localStorage.getItem('gemini_api_key') || '';
+      document.getElementById('gemini-api-key').value = savedKey;
+      document.getElementById('ai-modal').classList.remove('hidden');
+    }
+
+    function closeAiModal() {
+      document.getElementById('ai-modal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('gemini-api-key').value.trim();
+      localStorage.setItem('gemini_api_key', key);
+      const status = document.getElementById('ai-modal-status');
+      status.textContent = key ? "API Key guardada correctamente en tu navegador." : "API Key borrada. Se usará el motor local.";
+      status.classList.remove('hidden');
+    }
+
+    async function generateDynamicQuestions() {
+      const key = document.getElementById('gemini-api-key').value.trim();
+      localStorage.setItem('gemini_api_key', key);
+      const focus = document.getElementById('ai-focus-select').value;
+      const status = document.getElementById('ai-modal-status');
+      const btn = document.getElementById('btn-gen-questions');
+
+      if (!key) {
+status.textContent = "Para generar preguntas nuevas con IA, pega primero una API Key de Google Gemini. Si no tienes una, cierra este cuadro y usa las 30 preguntas integradas.";
+status.classList.remove('hidden');
+return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Generando 30 preguntas...";
+      status.textContent = "La IA está redactando 30 preguntas personalizadas sobre estilo de vida y testosterona...";
+      status.classList.remove('hidden');
+
+      try {
+const prompt = `Genera exactamente 30 preguntas de opción múltiple en español para evaluar hábitos relacionados con la testosterona natural, con enfoque: "${focus}".
+Devuelve ÚNICAMENTE un array JSON válido (sin texto extra ni markdown) con 30 objetos, cada uno con:
+{
+  "category": "Sueño y Recuperación" | "Entrenamiento y Físico" | "Energía y Ánimo" | "Nutrición y Hábitos",
+  "question": "texto de la pregunta",
+  "options": [
+    {"text": "opción mala", "score": 1},
+    {"text": "opción regular", "score": 2},
+    {"text": "opción buena", "score": 3},
+    {"text": "opción óptima", "score": 4}
+  ],
+  "leakTip": "por qué se pierde testosterona aquí",
+  "improveTip": "qué mejorar",
+  "actionTip": "acción práctica"
+}`;
+
+const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }]
+  })
+});
+
+if (!res.ok) throw new Error("Error en la respuesta de la API");
+
+const data = await res.json();
+let text = data.candidates[0].content.parts[0].text;
+text = text.replace(/```json|```/g, '').trim();
+const generated = JSON.parse(text);
+
+if (Array.isArray(generated) && generated.length >= 10) {
+  questions = generated;
+  status.textContent = `¡Listo! Se generaron ${questions.length} preguntas nuevas con IA. Iniciando encuesta...`;
+  setTimeout(() => {
+    closeAiModal();
+    startQuiz();
+  }, 900);
+       } else {
+         throw new Error("Formato inesperado");
+       }
+             } catch (e) {
+       status.textContent = "No se pudo conectar con Gemini (verifica tu API Key). Se mantendrán las 30 preguntas calibradas.";
+             } finally {
+       btn.disabled = false;
+       btn.textContent = "Generar 30 Preguntas IA";
+             }
+           }
+         </script>
+       </body>
+       </html>
+       {text}</p>
+          </div>
+          `).join('');
+          
+          document.getElementById('ai-losing-content').innerHTML = formatList(losingArr, 'bg-rose-400');
+          document.getElementById('ai-improve-content').innerHTML = formatList(improveArr, 'bg-amber-400');
+          document.getElementById('ai-how-content').innerHTML = formatList(howArr, 'bg-emerald-400');
+          }
+          
+          // =========================================================================
+          // 6. MODAL DE CONFIGURACIÓN DE IA Y GENERACIÓN DE 30 PREGUNTAS NUEVAS
+          // =========================================================================
+          function openAiModal() {
+          const savedKey = localStorage.getItem('gemini_api_key') || '';
+          document.getElementById('gemini-api-key').value = savedKey;
+          document.getElementById('ai-modal').classList.remove('hidden');
+          }
+          
+          function closeAiModal() {
+          document.getElementById('ai-modal').classList.add('hidden');
+          }
+          
+          function saveApiKey() {
+          const key = document.getElementById('gemini-api-key').value.trim();
+          localStorage.setItem('gemini_api_key', key);
+          const status = document.getElementById('ai-modal-status');
+          status.textContent = key ? "API Key guardada correctamente en tu navegador." : "API Key borrada. Se usará el motor local.";
+          status.classList.remove('hidden');
+          }
+          
+          async function generateDynamicQuestions() {
+          const key = document.getElementById('gemini-api-key').value.trim();
+          localStorage.setItem('gemini_api_key', key);
+          const focus = document.getElementById('ai-focus-select').value;
+          const status = document.getElementById('ai-modal-status');
+          const btn = document.getElementById('btn-gen-questions');
+          
+          if (!key) {
+          status.textContent = "Para generar preguntas nuevas con IA, pega primero una API Key de Google Gemini. Si no tienes una, cierra este cuadro y usa las 30 preguntas integradas.";
+          status.classList.remove('hidden');
+          return;
+          }
+          
+          btn.disabled = true;
+          btn.textContent = "Generando 30 preguntas...";
+          status.textContent = "La IA está redactando 30 preguntas personalizadas sobre estilo de vida y testosterona...";
+          status.classList.remove('hidden');
+          
+          try {
+          const prompt = `Genera exactamente 30 preguntas de opción múltiple en español para evaluar hábitos relacionados con la testosterona natural, con enfoque: "${focus}".
+          Devuelve ÚNICAMENTE un array JSON válido (sin texto extra ni markdown) con 30 objetos, cada uno con:
+          {
+          "category": "Sueño y Recuperación" | "Entrenamiento y Físico" | "Energía y Ánimo" | "Nutrición y Hábitos",
+          "question": "texto de la pregunta
+          ",
+          "options": [
+          {"text": "opción mala", "score": 1},
+          {"text": "opción regular", "score": 2},
+          {"text": "opción buena", "score": 3},
+          {"text": "opción óptima", "score": 4}
+          ],
+          "leakTip": "por qué se pierde testosterona aquí",
+          "improveTip": "qué mejorar",
+          "actionTip": "acción práctica"
+          }`;
+          
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+          })
+          });
+          
+          if (!res.ok) throw new Error("Error en la respuesta de la API");
+          
+          const data = await res.json();
+          let text = data.candidates[0].content.parts[0].text;
+          text = text.replace(/```json|```/g, '').trim();
+          const generated = JSON.parse(text);
+          
+          if (Array.isArray(generated) && generated.length >= 10) {
+          questions = generated;
+          status.textContent = `¡Listo! Se generaron ${questions.length} preguntas nuevas con IA. Iniciando encuesta...`;
+          setTimeout(() => {
+          closeAiModal();
+          startQuiz();
+          }, 900);
+          } else {
+          throw new Error("Formato inesperado");
+          }
+          } catch (e) {
+          status.textContent = "No se pudo conectar con Gemini (verifica tu API Key). Se mantendrán las 30 preguntas calibradas.";
+          } finally {
+          btn.disabled = false;
+          btn.textContent = "Generar 30 Preguntas IA";
+          }
+          }
+          </script>
+          </body>
+          </html>
+          
